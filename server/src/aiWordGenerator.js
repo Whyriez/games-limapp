@@ -1,8 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 import { getWordBankList, normalizeWord } from "./gameManager.js";
 
-dotenv.config();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 // Supported models with cascade: gemini-2.5-flash, gemini-2.0-flash, gemini-1.5-flash, gemini-3.7-flash
 const SUPPORTED_MODELS = [

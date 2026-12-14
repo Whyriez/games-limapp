@@ -11,6 +11,8 @@ if (!fs.existsSync(dataDir)) {
 }
 
 const db = new Database(path.join(dataDir, "stats.db"));
+db.pragma("journal_mode = WAL");
+db.pragma("busy_timeout = 5000");
 
 // Initialize Per-Game Stats Table
 db.exec(`

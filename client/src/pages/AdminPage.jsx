@@ -35,10 +35,14 @@ import {
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return sessionStorage.getItem("admin_session_auth") === "true";
+    return (
+      sessionStorage.getItem("admin_session_auth") === "true" &&
+      Boolean(sessionStorage.getItem("admin_passcode"))
+    );
   });
   const [passcode, setPasscode] = useState("");
   const [passError, setPassError] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Top Game Selector: "undercover", "spyfall", "drawguess", "werewolf"
   const [selectedGame, setSelectedGame] = useState("undercover");
@@ -147,21 +151,61 @@ export default function AdminPage() {
     setTimeout(() => setNotification(null), 3500);
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (passcode.trim() === "admin123") {
-      setIsAuthenticated(true);
+    const trimmed = passcode.trim();
+    if (!trimmed) {
+      setPassError("Passcode wajib diisi!");
+      return;
+    }
+
+    setIsLoggingIn(true);
+    setPassError("");
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: trimmed }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPassError(data.error || "Passcode admin salah!");
+        return;
+      }
       sessionStorage.setItem("admin_session_auth", "true");
+      sessionStorage.setItem("admin_passcode", trimmed);
+      setIsAuthenticated(true);
       setPassError("");
-    } else {
-      setPassError("Passcode salah! Gunakan 'admin123'");
+    } catch {
+      setPassError("Gagal terhubung ke server untuk verifikasi passcode.");
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
   const handleLogout = () => {
     setIsAuthenticated(false);
     sessionStorage.removeItem("admin_session_auth");
+    sessionStorage.removeItem("admin_passcode");
     setPasscode("");
+  };
+
+  const adminFetch = async (url, options = {}) => {
+    const savedPasscode = sessionStorage.getItem("admin_passcode") || "";
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        "x-admin-passcode": savedPasscode,
+      },
+    });
+    if (res.status === 401) {
+      handleLogout();
+      throw new Error(
+        "Sesi admin berakhir atau passcode tidak valid. Silakan login ulang.",
+      );
+    }
+    return res;
   };
 
   // ----------------------------------------------------
@@ -263,7 +307,7 @@ export default function AdminPage() {
     setUcAiCandidates([]);
     setUcAiReport(null);
     try {
-      const res = await fetch("/api/words/ai-generate", {
+      const res = await adminFetch("/api/words/ai-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -290,7 +334,7 @@ export default function AdminPage() {
     if (ucAiCandidates.length === 0) return;
     setUcAiSaving(true);
     try {
-      const res = await fetch("/api/words/ai-confirm", {
+      const res = await adminFetch("/api/words/ai-confirm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidates: ucAiCandidates }),
@@ -316,7 +360,7 @@ export default function AdminPage() {
       return;
     }
     try {
-      const res = await fetch("/api/words", {
+      const res = await adminFetch("/api/words", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -342,7 +386,7 @@ export default function AdminPage() {
   const handleUcDelete = async (index) => {
     if (!window.confirm("Yakin ingin menghapus pasangan kata ini?")) return;
     try {
-      const res = await fetch(`/api/words/${index}`, { method: "DELETE" });
+      const res = await adminFetch(`/api/words/${index}`, { method: "DELETE" });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       notify("✓ Pasangan kata berhasil dihapus!");
@@ -355,7 +399,7 @@ export default function AdminPage() {
   const handleUcSaveEdit = async () => {
     if (ucEditingIndex === null) return;
     try {
-      const res = await fetch(`/api/words/${ucEditingIndex}`, {
+      const res = await adminFetch(`/api/words/${ucEditingIndex}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -379,7 +423,7 @@ export default function AdminPage() {
       const parsed = JSON.parse(ucBulkJson);
       if (!Array.isArray(parsed))
         throw new Error("Format JSON harus berupa Array [...]");
-      const res = await fetch("/api/words/bulk", {
+      const res = await adminFetch("/api/words/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ words: parsed }),
@@ -403,7 +447,7 @@ export default function AdminPage() {
     setSpyAiCandidates([]);
     setSpyAiReport(null);
     try {
-      const res = await fetch("/api/spyfall/locations/ai-generate", {
+      const res = await adminFetch("/api/spyfall/locations/ai-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -430,7 +474,7 @@ export default function AdminPage() {
     if (spyAiCandidates.length === 0) return;
     setSpyAiSaving(true);
     try {
-      const res = await fetch("/api/spyfall/locations/ai-confirm", {
+      const res = await adminFetch("/api/spyfall/locations/ai-confirm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidates: spyAiCandidates }),
@@ -460,7 +504,7 @@ export default function AdminPage() {
       return;
     }
     try {
-      const res = await fetch("/api/spyfall/locations", {
+      const res = await adminFetch("/api/spyfall/locations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -484,7 +528,7 @@ export default function AdminPage() {
   const handleSpyDelete = async (id) => {
     if (!window.confirm("Yakin ingin menghapus lokasi Spyfall ini?")) return;
     try {
-      const res = await fetch(`/api/spyfall/locations/${id}`, {
+      const res = await adminFetch(`/api/spyfall/locations/${id}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -499,7 +543,7 @@ export default function AdminPage() {
   const handleSpySaveEdit = async () => {
     if (!spyEditingId) return;
     try {
-      const res = await fetch(`/api/spyfall/locations/${spyEditingId}`, {
+      const res = await adminFetch(`/api/spyfall/locations/${spyEditingId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -523,7 +567,7 @@ export default function AdminPage() {
       const parsed = JSON.parse(spyBulkJson);
       if (!Array.isArray(parsed))
         throw new Error("Format JSON harus berupa Array of Locations");
-      const res = await fetch("/api/spyfall/locations/bulk", {
+      const res = await adminFetch("/api/spyfall/locations/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ locations: parsed }),
@@ -547,7 +591,7 @@ export default function AdminPage() {
     setDrawAiCandidates([]);
     setDrawAiReport(null);
     try {
-      const res = await fetch("/api/drawguess/words/ai-generate", {
+      const res = await adminFetch("/api/drawguess/words/ai-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -575,7 +619,7 @@ export default function AdminPage() {
     if (drawAiCandidates.length === 0) return;
     setDrawAiSaving(true);
     try {
-      const res = await fetch("/api/drawguess/words/ai-confirm", {
+      const res = await adminFetch("/api/drawguess/words/ai-confirm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidates: drawAiCandidates }),
@@ -601,7 +645,7 @@ export default function AdminPage() {
       return;
     }
     try {
-      const res = await fetch("/api/drawguess/words", {
+      const res = await adminFetch("/api/drawguess/words", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -624,7 +668,7 @@ export default function AdminPage() {
   const handleDrawDelete = async (index) => {
     if (!window.confirm("Yakin ingin menghapus kata tebak gambar ini?")) return;
     try {
-      const res = await fetch(`/api/drawguess/words/${index}`, {
+      const res = await adminFetch(`/api/drawguess/words/${index}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -639,7 +683,7 @@ export default function AdminPage() {
   const handleDrawSaveEdit = async () => {
     if (drawEditingIndex === null) return;
     try {
-      const res = await fetch(`/api/drawguess/words/${drawEditingIndex}`, {
+      const res = await adminFetch(`/api/drawguess/words/${drawEditingIndex}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -663,7 +707,7 @@ export default function AdminPage() {
       const parsed = JSON.parse(drawBulkJson);
       if (!Array.isArray(parsed))
         throw new Error("Format JSON harus berupa Array of Words");
-      const res = await fetch("/api/drawguess/words/bulk", {
+      const res = await adminFetch("/api/drawguess/words/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ words: parsed }),
@@ -687,7 +731,7 @@ export default function AdminPage() {
     )
       return;
     try {
-      const res = await fetch("/api/leaderboard/reset", { method: "POST" });
+      const res = await adminFetch("/api/leaderboard/reset", { method: "POST" });
       const data = await res.json();
       notify("🏆 Leaderboard global telah berhasil direset!");
     } catch (err) {
@@ -739,9 +783,10 @@ export default function AdminPage() {
 
             <button
               type="submit"
-              className="w-full py-3.5 btn-3d-peach rounded-2xl text-sm font-black text-white shadow-md cursor-pointer transition active:scale-95"
+              disabled={isLoggingIn}
+              className="w-full py-3.5 btn-3d-peach rounded-2xl text-sm font-black text-white shadow-md cursor-pointer transition active:scale-95 disabled:opacity-60"
             >
-              Masuk Dashboard Admin
+              {isLoggingIn ? "Memverifikasi..." : "Masuk Dashboard Admin"}
             </button>
 
             <a

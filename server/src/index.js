@@ -3,6 +3,9 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import cors from "cors";
 import dotenv from "dotenv";
+import path from "path";
+import fs from "fs";
+import { fileURLToPath } from "url";
 import {
   GameManager,
   getWordBankList,
@@ -33,20 +36,50 @@ import {
 } from "./aiWordGenerator.js";
 import { getLeaderboard, resetLeaderboard } from "./db.js";
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+
+const corsOriginEnv = (process.env.CORS_ORIGIN || "*").trim();
+const corsOrigin =
+  corsOriginEnv === "*"
+    ? "*"
+    : corsOriginEnv.split(",").map((s) => s.trim()).filter(Boolean);
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+app.set("trust proxy", 1);
+app.use(cors({ origin: corsOrigin }));
+app.use(express.json({ limit: "2mb" }));
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
-  cors: { origin: "*" },
+  cors: { origin: corsOrigin },
   pingInterval: 20000,
   pingTimeout: 10000,
 });
 
 const gameManager = new GameManager(io);
+
+function getAdminPasscode() {
+  return (process.env.PASSCODE || "admin123").trim();
+}
+
+function requireAdminAuth(req, res, next) {
+  const provided = String(req.headers["x-admin-passcode"] || "").trim();
+  if (!provided || provided !== getAdminPasscode()) {
+    return res.status(401).json({ error: "Unauthorized: Passcode admin tidak valid" });
+  }
+  return next();
+}
+
+app.post("/api/admin/login", (req, res) => {
+  const { passcode } = req.body || {};
+  if (String(passcode || "").trim() === getAdminPasscode()) {
+    return res.json({ success: true });
+  }
+  return res.status(401).json({ error: "Passcode admin salah!" });
+});
 
 // REST API for Available Games List
 app.get("/api/games", (req, res) => {
@@ -95,7 +128,7 @@ app.get("/api/words", (req, res) => {
   });
 });
 
-app.post("/api/words", (req, res) => {
+app.post("/api/words", requireAdminAuth, (req, res) => {
   const { category, civilian, undercover } = req.body;
   const result = addWordPair({ category, civilian, undercover });
   if (result.error) {
@@ -104,7 +137,7 @@ app.post("/api/words", (req, res) => {
   res.json(result);
 });
 
-app.put("/api/words/:index", (req, res) => {
+app.put("/api/words/:index", requireAdminAuth, (req, res) => {
   const index = parseInt(req.params.index, 10);
   const { category, civilian, undercover } = req.body;
   const result = updateWordPair(index, { category, civilian, undercover });
@@ -114,7 +147,7 @@ app.put("/api/words/:index", (req, res) => {
   res.json(result);
 });
 
-app.delete("/api/words/:index", (req, res) => {
+app.delete("/api/words/:index", requireAdminAuth, (req, res) => {
   const index = parseInt(req.params.index, 10);
   const result = deleteWordPair(index);
   if (result.error) {
@@ -123,7 +156,7 @@ app.delete("/api/words/:index", (req, res) => {
   res.json(result);
 });
 
-app.post("/api/words/bulk", (req, res) => {
+app.post("/api/words/bulk", requireAdminAuth, (req, res) => {
   const { words } = req.body;
   const result = bulkImportWordBank(words);
   if (result.error) {
@@ -132,7 +165,7 @@ app.post("/api/words/bulk", (req, res) => {
   res.json(result);
 });
 
-app.post("/api/words/ai-generate", async (req, res) => {
+app.post("/api/words/ai-generate", requireAdminAuth, async (req, res) => {
   const { count, category, themeHint } = req.body;
   try {
     const result = await generateAIWords({ count, category, themeHint });
@@ -143,7 +176,7 @@ app.post("/api/words/ai-generate", async (req, res) => {
   }
 });
 
-app.post("/api/words/ai-confirm", (req, res) => {
+app.post("/api/words/ai-confirm", requireAdminAuth, (req, res) => {
   const { candidates } = req.body;
   if (!Array.isArray(candidates) || candidates.length === 0) {
     return res.status(400).json({ error: "Daftar kandidat kata kosong" });
@@ -192,7 +225,7 @@ app.get("/api/spyfall/locations", (req, res) => {
   });
 });
 
-app.post("/api/spyfall/locations", (req, res) => {
+app.post("/api/spyfall/locations", requireAdminAuth, (req, res) => {
   const { name, category, roles } = req.body;
   const result = addLocation({ name, category, roles });
   if (result.error) {
@@ -201,7 +234,7 @@ app.post("/api/spyfall/locations", (req, res) => {
   res.json(result);
 });
 
-app.put("/api/spyfall/locations/:id", (req, res) => {
+app.put("/api/spyfall/locations/:id", requireAdminAuth, (req, res) => {
   const { id } = req.params;
   const { name, category, roles } = req.body;
   const result = updateLocation(id, { name, category, roles });
@@ -211,7 +244,7 @@ app.put("/api/spyfall/locations/:id", (req, res) => {
   res.json(result);
 });
 
-app.delete("/api/spyfall/locations/:id", (req, res) => {
+app.delete("/api/spyfall/locations/:id", requireAdminAuth, (req, res) => {
   const { id } = req.params;
   const result = deleteLocation(id);
   if (result.error) {
@@ -220,7 +253,7 @@ app.delete("/api/spyfall/locations/:id", (req, res) => {
   res.json(result);
 });
 
-app.post("/api/spyfall/locations/bulk", (req, res) => {
+app.post("/api/spyfall/locations/bulk", requireAdminAuth, (req, res) => {
   const { locations } = req.body;
   const result = bulkImportLocations(locations);
   if (result.error) {
@@ -229,7 +262,7 @@ app.post("/api/spyfall/locations/bulk", (req, res) => {
   res.json(result);
 });
 
-app.post("/api/spyfall/locations/ai-generate", async (req, res) => {
+app.post("/api/spyfall/locations/ai-generate", requireAdminAuth, async (req, res) => {
   const { count, category, themeHint } = req.body;
   try {
     const result = await generateAISpyfallLocations({ count, category, themeHint });
@@ -240,7 +273,7 @@ app.post("/api/spyfall/locations/ai-generate", async (req, res) => {
   }
 });
 
-app.post("/api/spyfall/locations/ai-confirm", (req, res) => {
+app.post("/api/spyfall/locations/ai-confirm", requireAdminAuth, (req, res) => {
   const { candidates } = req.body;
   if (!Array.isArray(candidates) || candidates.length === 0) {
     return res.status(400).json({ error: "Daftar kandidat lokasi kosong" });
@@ -289,7 +322,7 @@ app.get("/api/drawguess/words", (req, res) => {
   });
 });
 
-app.post("/api/drawguess/words", (req, res) => {
+app.post("/api/drawguess/words", requireAdminAuth, (req, res) => {
   const { word, category, difficulty } = req.body;
   const result = addDrawWord({ word, category, difficulty });
   if (result.error) {
@@ -298,7 +331,7 @@ app.post("/api/drawguess/words", (req, res) => {
   res.json(result);
 });
 
-app.put("/api/drawguess/words/:index", (req, res) => {
+app.put("/api/drawguess/words/:index", requireAdminAuth, (req, res) => {
   const index = parseInt(req.params.index, 10);
   const { word, category, difficulty } = req.body;
   const result = updateDrawWord(index, { word, category, difficulty });
@@ -308,7 +341,7 @@ app.put("/api/drawguess/words/:index", (req, res) => {
   res.json(result);
 });
 
-app.delete("/api/drawguess/words/:index", (req, res) => {
+app.delete("/api/drawguess/words/:index", requireAdminAuth, (req, res) => {
   const index = parseInt(req.params.index, 10);
   const result = deleteDrawWord(index);
   if (result.error) {
@@ -317,7 +350,7 @@ app.delete("/api/drawguess/words/:index", (req, res) => {
   res.json(result);
 });
 
-app.post("/api/drawguess/words/bulk", (req, res) => {
+app.post("/api/drawguess/words/bulk", requireAdminAuth, (req, res) => {
   const { words } = req.body;
   const result = bulkImportDrawWords(words);
   if (result.error) {
@@ -326,7 +359,7 @@ app.post("/api/drawguess/words/bulk", (req, res) => {
   res.json(result);
 });
 
-app.post("/api/drawguess/words/ai-generate", async (req, res) => {
+app.post("/api/drawguess/words/ai-generate", requireAdminAuth, async (req, res) => {
   const { count, category, difficulty, themeHint } = req.body;
   try {
     const result = await generateAIDrawWords({ count, category, difficulty, themeHint });
@@ -337,7 +370,7 @@ app.post("/api/drawguess/words/ai-generate", async (req, res) => {
   }
 });
 
-app.post("/api/drawguess/words/ai-confirm", (req, res) => {
+app.post("/api/drawguess/words/ai-confirm", requireAdminAuth, (req, res) => {
   const { candidates } = req.body;
   if (!Array.isArray(candidates) || candidates.length === 0) {
     return res.status(400).json({ error: "Daftar kandidat kata kosong" });
@@ -356,8 +389,38 @@ app.post("/api/drawguess/words/ai-confirm", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
-  res.json({ status: "ok", timestamp: Date.now() });
+  res.json({
+    status: "ok",
+    env: process.env.NODE_ENV || "development",
+    uptime: Math.floor(process.uptime()),
+    activeRooms: gameManager.rooms.size,
+    timestamp: Date.now(),
+  });
 });
+
+// Serve built frontend (client/dist) in production / single-app mode
+const clientDistPath = path.resolve(__dirname, "../../client/dist");
+const hasClientBuild = fs.existsSync(path.join(clientDistPath, "index.html"));
+if (hasClientBuild) {
+  app.use(
+    "/assets",
+    express.static(path.join(clientDistPath, "assets"), {
+      maxAge: "1y",
+      immutable: true,
+    }),
+  );
+  app.use(express.static(clientDistPath, { maxAge: "1h", index: false }));
+  app.use((req, res, next) => {
+    if (
+      req.method !== "GET" ||
+      req.path.startsWith("/api/") ||
+      req.path.startsWith("/socket.io")
+    ) {
+      return next();
+    }
+    res.sendFile(path.join(clientDistPath, "index.html"));
+  });
+}
 
 // Helper to determine acting player ID (supports dev puppet switcher for bots)
 function getActingSocketId(socket, roomId, asSocketId) {
@@ -739,7 +802,24 @@ io.on("connection", (socket) => {
   });
 });
 
-const PORT = process.env.PORT || 4000;
-httpServer.listen(PORT, () => {
-  console.log(`🚀 Party Game Server running on http://localhost:${PORT}`);
+const PORT = Number(process.env.PORT) || 4000;
+const HOST = process.env.HOST || "0.0.0.0";
+httpServer.listen(PORT, HOST, () => {
+  console.log(`🚀 Party Game Server running on http://${HOST}:${PORT}`);
+  if (hasClientBuild) {
+    console.log(`📦 Serving frontend production build from ${clientDistPath}`);
+  }
 });
+
+function gracefulShutdown(signal) {
+  console.log(`\n[SERVER] Received ${signal}. Shutting down gracefully...`);
+  io.close(() => {
+    httpServer.close(() => {
+      process.exit(0);
+    });
+  });
+  setTimeout(() => process.exit(0), 5000).unref();
+}
+
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
