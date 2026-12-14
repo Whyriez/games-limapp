@@ -117,12 +117,15 @@ export default function App() {
   const [showCancelGameModal, setShowCancelGameModal] = useState(false);
   const [isFocusMode, setIsFocusMode] = useState(true);
 
-  // Dev Mode & Puppet Switcher State
-  const isDevMode = Boolean(
-    import.meta.env.DEV ||
-    import.meta.env.VITE_DEV_MODE === "true" ||
-    (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"))
-  );
+  // Dev Mode & Puppet Switcher State (prioritize explicit .env setting)
+  const isDevMode = import.meta.env.VITE_DEV_MODE !== undefined
+    ? import.meta.env.VITE_DEV_MODE === "true"
+    : Boolean(
+        import.meta.env.DEV ||
+        (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"))
+      );
+
+  const canManageBots = isDevMode && import.meta.env.VITE_ENABLE_DEV_BOTS !== "false";
   const [activePuppetSocketId, setActivePuppetSocketId] = useState(null);
   const [devPuppetData, setDevPuppetData] = useState({});
 
@@ -835,17 +838,17 @@ export default function App() {
   };
 
   const handleAddBot = () => {
-    if (!room) return;
+    if (!room || !canManageBots) return;
     socket.emit("room:add_bot", { roomId: room.id });
   };
 
   const handleAddBotsBatch = (count = 3) => {
-    if (!room) return;
+    if (!room || !canManageBots) return;
     socket.emit("room:add_bots_batch", { roomId: room.id, count });
   };
 
   const handleRemoveBot = (botSocketId) => {
-    if (!room) return;
+    if (!room || !canManageBots) return;
     socket.emit("room:remove_bot", { roomId: room.id, botSocketId });
     if (activePuppetSocketId === botSocketId) setActivePuppetSocketId(null);
   };
@@ -1336,9 +1339,9 @@ export default function App() {
                       settings={room?.settings}
                       onStartGame={handleStartGame}
                       onUpdateSettings={handleUpdateSettings}
-                      onAddBot={handleAddBot}
-                      onAddBotsBatch={handleAddBotsBatch}
-                      onRemoveBot={handleRemoveBot}
+                      onAddBot={canManageBots ? handleAddBot : null}
+                      onAddBotsBatch={canManageBots ? handleAddBotsBatch : null}
+                      onRemoveBot={canManageBots ? handleRemoveBot : null}
                     />
                   </div>
 
@@ -1655,9 +1658,9 @@ export default function App() {
                       onStartGame={handleStartGame}
                       onUpdateSettings={handleUpdateSettings}
                       onCancelGame={() => setShowCancelGameModal(true)}
-                      onAddBot={handleAddBot}
-                      onAddBotsBatch={handleAddBotsBatch}
-                      onRemoveBot={handleRemoveBot}
+                      onAddBot={canManageBots ? handleAddBot : null}
+                      onAddBotsBatch={canManageBots ? handleAddBotsBatch : null}
+                      onRemoveBot={canManageBots ? handleRemoveBot : null}
                     />
                   </div>
                 )}

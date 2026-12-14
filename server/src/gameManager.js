@@ -434,7 +434,9 @@ export class GameManager {
   getDevPuppetStates(roomId, hostSocketId) {
     const room = this.rooms.get(roomId);
     if (!room) return null;
-    const isDev = process.env.NODE_ENV !== "production" || process.env.DEV_MODE === "true";
+    const isDev = process.env.DEV_MODE !== undefined
+      ? process.env.DEV_MODE === "true"
+      : process.env.NODE_ENV !== "production";
     if (!isDev) return null;
 
     const puppets = {};
@@ -460,7 +462,9 @@ export class GameManager {
   syncDevPuppetStates(roomId) {
     const room = this.rooms.get(roomId);
     if (!room) return;
-    const isDev = process.env.NODE_ENV !== "production" || process.env.DEV_MODE === "true";
+    const isDev = process.env.DEV_MODE !== undefined
+      ? process.env.DEV_MODE === "true"
+      : process.env.NODE_ENV !== "production";
     if (!isDev) return;
 
     const states = this.getDevPuppetStates(roomId, room.hostId);

@@ -110,8 +110,9 @@ export default function GameChatModal({
     onSendMessage(chip);
   };
 
+  const resolvedContainer = container && "current" in container ? container.current : container;
   const targetContainer =
-    container ||
+    resolvedContainer ||
     (typeof document !== "undefined"
       ? document.fullscreenElement || document.body
       : null);

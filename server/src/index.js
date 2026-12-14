@@ -367,7 +367,9 @@ function getActingSocketId(socket, roomId, asSocketId) {
   const room = gameManager.rooms.get(roomId);
   if (!room) return socket.id;
 
-  const isDev = process.env.NODE_ENV !== "production" || process.env.DEV_MODE === "true";
+  const isDev = process.env.DEV_MODE !== undefined
+    ? process.env.DEV_MODE === "true"
+    : process.env.NODE_ENV !== "production";
   const isHost = room.hostId === socket.id;
   const targetPlayer = room.players.find((p) => p.socketId === asSocketId);
 
@@ -375,6 +377,13 @@ function getActingSocketId(socket, roomId, asSocketId) {
     return asSocketId;
   }
   return socket.id;
+}
+
+function areDevBotsEnabled() {
+  const isDev = process.env.DEV_MODE !== undefined
+    ? process.env.DEV_MODE === "true"
+    : process.env.NODE_ENV !== "production";
+  return isDev && process.env.ENABLE_DEV_BOTS !== "false";
 }
 
 io.on("connection", (socket) => {
@@ -415,16 +424,24 @@ io.on("connection", (socket) => {
     gameManager.updateRoomSettings(roomId, socket.id, settings);
   });
 
-  // Bot Management (Host only)
+  // Bot Management (Host only, Dev mode only)
   socket.on("room:add_bot", ({ roomId }) => {
+    if (!areDevBotsEnabled()) {
+      socket.emit("error:message", "Fitur tambah bot hanya tersedia dalam mode development.");
+      return;
+    }
     const result = gameManager.addBot(roomId, socket.id);
     if (result && result.error) {
       socket.emit("error:message", result.error);
     }
   });
 
-  // Batch Add Bots (Dev Mode or Host Quick Setup)
+  // Batch Add Bots (Dev Mode only)
   socket.on("room:add_bots_batch", ({ roomId, count = 3 }) => {
+    if (!areDevBotsEnabled()) {
+      socket.emit("error:message", "Fitur tambah bot hanya tersedia dalam mode development.");
+      return;
+    }
     const result = gameManager.addBot(roomId, socket.id, count);
     if (result && result.error) {
       socket.emit("error:message", result.error);

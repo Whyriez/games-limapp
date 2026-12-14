@@ -484,7 +484,7 @@ export default function GameCanvasWrapper({
         activeGameType={activeGameMeta?.id}
         isAlive={isMyPlayerAlive}
         isSpectator={isSpectator}
-        container={containerRef.current}
+        container={containerRef}
       />
 
       {/* 5. Floating Roster Modal */}
@@ -498,7 +498,7 @@ export default function GameCanvasWrapper({
         currentTurnSocketId={currentTurnSocketId}
         currentTurnPlayerId={currentTurnPlayerId}
         gameType={activeGameMeta?.id}
-        container={containerRef.current}
+        container={containerRef}
       />
     </div>
   );

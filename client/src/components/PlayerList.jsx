@@ -290,7 +290,7 @@ export default function PlayerList({
                   <p>
                     ⏳ Butuh minimal <strong>{minPlayersNeeded} pemain</strong>{" "}
                     untuk memulai {gameMeta.name} (Sekarang: {activeCount}). Ajak
-                    temanmu atau tambah Bot AI!
+                    temanmu{onAddBot ? " atau tambah Bot AI!" : " untuk bergabung!"}
                   </p>
                   {isHost && onAddBot && (
                     <button

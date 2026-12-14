@@ -27,8 +27,9 @@ export default function GameRosterModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
+  const resolvedContainer = container && "current" in container ? container.current : container;
   const targetContainer =
-    container ||
+    resolvedContainer ||
     (typeof document !== "undefined"
       ? document.fullscreenElement || document.body
       : null);

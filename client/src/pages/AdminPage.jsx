@@ -100,7 +100,11 @@ export default function AdminPage() {
   const [spyNewName, setSpyNewName] = useState("");
   const [spyNewCategory, setSpyNewCategory] = useState("Pariwisata");
   const [spyNewRoleInput, setSpyNewRoleInput] = useState("");
-  const [spyNewRolesList, setSpyNewRolesList] = useState(["Petugas", "Pengunjung", "Manajer"]);
+  const [spyNewRolesList, setSpyNewRolesList] = useState([
+    "Petugas",
+    "Pengunjung",
+    "Manajer",
+  ]);
   const [spyEditingId, setSpyEditingId] = useState(null);
   const [spyEditName, setSpyEditName] = useState("");
   const [spyEditCategory, setSpyEditCategory] = useState("");
@@ -171,7 +175,8 @@ export default function AdminPage() {
       setUcLoading(true);
       const params = new URLSearchParams();
       if (ucSearch) params.append("search", ucSearch);
-      if (ucCategory && ucCategory !== "semua") params.append("category", ucCategory);
+      if (ucCategory && ucCategory !== "semua")
+        params.append("category", ucCategory);
 
       fetch(`/api/words?${params.toString()}`)
         .then((res) => res.json())
@@ -189,7 +194,8 @@ export default function AdminPage() {
       setSpyLoading(true);
       const params = new URLSearchParams();
       if (spySearch) params.append("search", spySearch);
-      if (spyCategory && spyCategory !== "semua") params.append("category", spyCategory);
+      if (spyCategory && spyCategory !== "semua")
+        params.append("category", spyCategory);
 
       fetch(`/api/spyfall/locations?${params.toString()}`)
         .then((res) => res.json())
@@ -207,7 +213,8 @@ export default function AdminPage() {
       setDrawLoading(true);
       const params = new URLSearchParams();
       if (drawSearch) params.append("search", drawSearch);
-      if (drawCategory && drawCategory !== "semua") params.append("category", drawCategory);
+      if (drawCategory && drawCategory !== "semua")
+        params.append("category", drawCategory);
 
       fetch(`/api/drawguess/words?${params.toString()}`)
         .then((res) => res.json())
@@ -234,9 +241,18 @@ export default function AdminPage() {
   // Initial stats fetch on mount
   useEffect(() => {
     if (!isAuthenticated) return;
-    fetch("/api/words").then((res) => res.json()).then((d) => setUcTotalCount(d.total || 0)).catch(() => {});
-    fetch("/api/spyfall/locations").then((res) => res.json()).then((d) => setSpyTotalCount(d.total || 0)).catch(() => {});
-    fetch("/api/drawguess/words").then((res) => res.json()).then((d) => setDrawTotalCount(d.total || 0)).catch(() => {});
+    fetch("/api/words")
+      .then((res) => res.json())
+      .then((d) => setUcTotalCount(d.total || 0))
+      .catch(() => {});
+    fetch("/api/spyfall/locations")
+      .then((res) => res.json())
+      .then((d) => setSpyTotalCount(d.total || 0))
+      .catch(() => {});
+    fetch("/api/drawguess/words")
+      .then((res) => res.json())
+      .then((d) => setDrawTotalCount(d.total || 0))
+      .catch(() => {});
   }, [isAuthenticated, refreshKey]);
 
   // ----------------------------------------------------
@@ -250,13 +266,19 @@ export default function AdminPage() {
       const res = await fetch("/api/words/ai-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ count: ucAiCount, category: ucAiCategory, themeHint: ucAiThemeHint }),
+        body: JSON.stringify({
+          count: ucAiCount,
+          category: ucAiCategory,
+          themeHint: ucAiThemeHint,
+        }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       setUcAiCandidates(data.candidates || []);
       setUcAiReport(data);
-      notify(`✨ AI berhasil menghasilkan ${data.candidates.length} pasangan kata unik!`);
+      notify(
+        `✨ AI berhasil menghasilkan ${data.candidates.length} pasangan kata unik!`,
+      );
     } catch (err) {
       notify(err.message, true);
     } finally {
@@ -297,11 +319,17 @@ export default function AdminPage() {
       const res = await fetch("/api/words", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category: ucNewCategory, civilian: ucNewCivilian, undercover: ucNewUndercover }),
+        body: JSON.stringify({
+          category: ucNewCategory,
+          civilian: ucNewCivilian,
+          undercover: ucNewUndercover,
+        }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
-      notify(`✓ Pasangan kata "${ucNewCivilian}" vs "${ucNewUndercover}" berhasil ditambahkan!`);
+      notify(
+        `✓ Pasangan kata "${ucNewCivilian}" vs "${ucNewUndercover}" berhasil ditambahkan!`,
+      );
       setUcNewCivilian("");
       setUcNewUndercover("");
       setRefreshKey((k) => k + 1);
@@ -330,7 +358,11 @@ export default function AdminPage() {
       const res = await fetch(`/api/words/${ucEditingIndex}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category: ucEditCategory, civilian: ucEditCivilian, undercover: ucEditUndercover }),
+        body: JSON.stringify({
+          category: ucEditCategory,
+          civilian: ucEditCivilian,
+          undercover: ucEditUndercover,
+        }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
@@ -345,7 +377,8 @@ export default function AdminPage() {
   const handleUcBulkImport = async () => {
     try {
       const parsed = JSON.parse(ucBulkJson);
-      if (!Array.isArray(parsed)) throw new Error("Format JSON harus berupa Array [...]");
+      if (!Array.isArray(parsed))
+        throw new Error("Format JSON harus berupa Array [...]");
       const res = await fetch("/api/words/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -373,13 +406,19 @@ export default function AdminPage() {
       const res = await fetch("/api/spyfall/locations/ai-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ count: spyAiCount, category: spyAiCategory, themeHint: spyAiThemeHint }),
+        body: JSON.stringify({
+          count: spyAiCount,
+          category: spyAiCategory,
+          themeHint: spyAiThemeHint,
+        }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       setSpyAiCandidates(data.candidates || []);
       setSpyAiReport(data);
-      notify(`✨ AI berhasil merancang ${data.candidates.length} lokasi Spyfall lengkap!`);
+      notify(
+        `✨ AI berhasil merancang ${data.candidates.length} lokasi Spyfall lengkap!`,
+      );
     } catch (err) {
       notify(err.message, true);
     } finally {
@@ -424,7 +463,11 @@ export default function AdminPage() {
       const res = await fetch("/api/spyfall/locations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: spyNewName, category: spyNewCategory, roles: spyNewRolesList }),
+        body: JSON.stringify({
+          name: spyNewName,
+          category: spyNewCategory,
+          roles: spyNewRolesList,
+        }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
@@ -441,7 +484,9 @@ export default function AdminPage() {
   const handleSpyDelete = async (id) => {
     if (!window.confirm("Yakin ingin menghapus lokasi Spyfall ini?")) return;
     try {
-      const res = await fetch(`/api/spyfall/locations/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/spyfall/locations/${id}`, {
+        method: "DELETE",
+      });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       notify("✓ Lokasi Spyfall berhasil dihapus!");
@@ -457,7 +502,11 @@ export default function AdminPage() {
       const res = await fetch(`/api/spyfall/locations/${spyEditingId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: spyEditName, category: spyEditCategory, roles: spyEditRoles }),
+        body: JSON.stringify({
+          name: spyEditName,
+          category: spyEditCategory,
+          roles: spyEditRoles,
+        }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
@@ -472,7 +521,8 @@ export default function AdminPage() {
   const handleSpyBulkImport = async () => {
     try {
       const parsed = JSON.parse(spyBulkJson);
-      if (!Array.isArray(parsed)) throw new Error("Format JSON harus berupa Array of Locations");
+      if (!Array.isArray(parsed))
+        throw new Error("Format JSON harus berupa Array of Locations");
       const res = await fetch("/api/spyfall/locations/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -511,7 +561,9 @@ export default function AdminPage() {
       if (data.error) throw new Error(data.error);
       setDrawAiCandidates(data.candidates || []);
       setDrawAiReport(data);
-      notify(`✨ AI berhasil menghasilkan ${data.candidates.length} kata tebak gambar!`);
+      notify(
+        `✨ AI berhasil menghasilkan ${data.candidates.length} kata tebak gambar!`,
+      );
     } catch (err) {
       notify(err.message, true);
     } finally {
@@ -552,7 +604,11 @@ export default function AdminPage() {
       const res = await fetch("/api/drawguess/words", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ word: drawNewWord, category: drawNewCategory, difficulty: drawNewDifficulty }),
+        body: JSON.stringify({
+          word: drawNewWord,
+          category: drawNewCategory,
+          difficulty: drawNewDifficulty,
+        }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
@@ -568,7 +624,9 @@ export default function AdminPage() {
   const handleDrawDelete = async (index) => {
     if (!window.confirm("Yakin ingin menghapus kata tebak gambar ini?")) return;
     try {
-      const res = await fetch(`/api/drawguess/words/${index}`, { method: "DELETE" });
+      const res = await fetch(`/api/drawguess/words/${index}`, {
+        method: "DELETE",
+      });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       notify("✓ Kata gambar berhasil dihapus!");
@@ -584,7 +642,11 @@ export default function AdminPage() {
       const res = await fetch(`/api/drawguess/words/${drawEditingIndex}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ word: drawEditWord, category: drawEditCategory, difficulty: drawEditDifficulty }),
+        body: JSON.stringify({
+          word: drawEditWord,
+          category: drawEditCategory,
+          difficulty: drawEditDifficulty,
+        }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
@@ -599,7 +661,8 @@ export default function AdminPage() {
   const handleDrawBulkImport = async () => {
     try {
       const parsed = JSON.parse(drawBulkJson);
-      if (!Array.isArray(parsed)) throw new Error("Format JSON harus berupa Array of Words");
+      if (!Array.isArray(parsed))
+        throw new Error("Format JSON harus berupa Array of Words");
       const res = await fetch("/api/drawguess/words/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -617,7 +680,12 @@ export default function AdminPage() {
   };
 
   const handleResetLeaderboard = async () => {
-    if (!window.confirm("⚠️ PERINGATAN: Yakin ingin mereset seluruh leaderboard global?")) return;
+    if (
+      !window.confirm(
+        "⚠️ PERINGATAN: Yakin ingin mereset seluruh leaderboard global?",
+      )
+    )
+      return;
     try {
       const res = await fetch("/api/leaderboard/reset", { method: "POST" });
       const data = await res.json();
@@ -640,7 +708,8 @@ export default function AdminPage() {
             </div>
             <h1 className="text-2xl font-black text-[#3A332C]">Admin Portal</h1>
             <p className="text-xs text-[#8C8275] mt-1">
-              Kelola dataset dinamis Undercover, Spyfall, Tebak Gambar & Werewolf
+              Kelola dataset dinamis Undercover, Spyfall, Tebak Gambar &
+              Werewolf
             </p>
           </div>
 
@@ -700,8 +769,14 @@ export default function AdminPage() {
                 : "bg-[#EDFCF2] border-[#89EFA9] text-[#24A654]"
             }`}
           >
-            {notification.isError ? <AlertCircle className="w-5 h-5 shrink-0" /> : <Check className="w-5 h-5 shrink-0" />}
-            <span className="text-xs sm:text-sm font-black">{notification.text}</span>
+            {notification.isError ? (
+              <AlertCircle className="w-5 h-5 shrink-0" />
+            ) : (
+              <Check className="w-5 h-5 shrink-0" />
+            )}
+            <span className="text-xs sm:text-sm font-black">
+              {notification.text}
+            </span>
           </div>
         )}
 
@@ -713,13 +788,16 @@ export default function AdminPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-[#3A332C]">Admin Game Control Hub</h1>
+                <h1 className="text-xl sm:text-2xl font-black text-[#3A332C]">
+                  Admin Game Control Hub
+                </h1>
                 <span className="text-[10px] font-black bg-[#EDFCF2] text-[#24A654] border border-[#89EFA9] px-2 py-0.5 rounded-full">
                   LIVE DATABASE
                 </span>
               </div>
               <p className="text-xs text-[#8C8275] font-semibold mt-0.5">
-                Kelola bank kata, dataset peran lokasi, generator AI, & pengaturan game
+                Kelola bank kata, dataset peran lokasi, generator AI, &
+                pengaturan game
               </p>
             </div>
           </div>
@@ -768,8 +846,12 @@ export default function AdminPage() {
               <Users className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-black text-[#3A332C] truncate">Undercover</div>
-              <div className="text-[10px] text-[#8C8275] font-bold">{ucTotalCount} Pasangan Kata</div>
+              <div className="text-xs sm:text-sm font-black text-[#3A332C] truncate">
+                Undercover
+              </div>
+              <div className="text-[10px] text-[#8C8275] font-bold">
+                {ucTotalCount} Pasangan Kata
+              </div>
             </div>
           </button>
 
@@ -789,8 +871,12 @@ export default function AdminPage() {
               <Compass className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-black text-[#3A332C] truncate">Spyfall</div>
-              <div className="text-[10px] text-[#8C8275] font-bold">{spyTotalCount} Lokasi Rahasia</div>
+              <div className="text-xs sm:text-sm font-black text-[#3A332C] truncate">
+                Spyfall
+              </div>
+              <div className="text-[10px] text-[#8C8275] font-bold">
+                {spyTotalCount} Lokasi Rahasia
+              </div>
             </div>
           </button>
 
@@ -810,8 +896,12 @@ export default function AdminPage() {
               <Palette className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-black text-[#3A332C] truncate">Tebak Gambar</div>
-              <div className="text-[10px] text-[#8C8275] font-bold">{drawTotalCount} Bank Kata</div>
+              <div className="text-xs sm:text-sm font-black text-[#3A332C] truncate">
+                Tebak Gambar
+              </div>
+              <div className="text-[10px] text-[#8C8275] font-bold">
+                {drawTotalCount} Bank Kata
+              </div>
             </div>
           </button>
 
@@ -831,8 +921,12 @@ export default function AdminPage() {
               <Moon className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-black text-[#3A332C] truncate">Werewolf</div>
-              <div className="text-[10px] text-[#8C8275] font-bold">Katalog Peran & Aturan</div>
+              <div className="text-xs sm:text-sm font-black text-[#3A332C] truncate">
+                Werewolf
+              </div>
+              <div className="text-[10px] text-[#8C8275] font-bold">
+                Katalog Peran & Aturan
+              </div>
             </div>
           </button>
         </div>
@@ -901,13 +995,16 @@ export default function AdminPage() {
                     <span>AI Generator Pasangan Kata Undercover</span>
                   </h3>
                   <p className="text-xs text-[#8C8275] mt-1">
-                    Hasilkan puluhan pasangan kata baru otomatis dengan Gemini AI tanpa duplikasi terhadap bank kata aktif.
+                    Hasilkan puluhan pasangan kata baru otomatis dengan Gemini
+                    AI tanpa duplikasi terhadap bank kata aktif.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Jumlah Kata</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Jumlah Kata
+                    </label>
                     <select
                       value={ucAiCount}
                       onChange={(e) => setUcAiCount(Number(e.target.value))}
@@ -920,18 +1017,21 @@ export default function AdminPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Kategori</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Kategori
+                    </label>
                     <input
                       type="text"
                       value={ucAiCategory}
                       onChange={(e) => setUcAiCategory(e.target.value)}
                       placeholder="Misal: Kuliner, Pop Culture, Sekolah..."
                       className="w-full p-2.5 bg-[#FAF6EE] border border-[#E8DCCB] rounded-xl text-xs font-bold"
-                    >
-                    </input>
+                    ></input>
                   </div>
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Arahan Tema (Opsional)</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Arahan Tema (Opsional)
+                    </label>
                     <input
                       type="text"
                       value={ucAiThemeHint}
@@ -947,7 +1047,9 @@ export default function AdminPage() {
                   disabled={ucAiGenerating}
                   className="w-full py-3.5 btn-3d-peach text-white font-black text-sm rounded-2xl transition cursor-pointer shadow-md disabled:opacity-50"
                 >
-                  {ucAiGenerating ? "⏳ Sedang Menghasilkan Kata..." : "✨ Generate Pasangan Kata Sekarang"}
+                  {ucAiGenerating
+                    ? "⏳ Sedang Menghasilkan Kata..."
+                    : "✨ Generate Pasangan Kata Sekarang"}
                 </button>
 
                 {/* AI Preview Candidates */}
@@ -955,27 +1057,37 @@ export default function AdminPage() {
                   <div className="space-y-4 pt-4 border-t border-[#F6E6D0]">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black text-[#24A654] bg-[#EDFCF2] px-3 py-1 rounded-full border border-[#89EFA9]">
-                        ✓ {ucAiCandidates.length} Pasangan Kata Unik Siap Dimasukkan
+                        ✓ {ucAiCandidates.length} Pasangan Kata Unik Siap
+                        Dimasukkan
                       </span>
                       <button
                         onClick={handleUcConfirmAI}
                         disabled={ucAiSaving}
                         className="px-6 py-2.5 btn-3d-blue text-white text-xs font-black rounded-xl cursor-pointer shadow-md"
                       >
-                        {ucAiSaving ? "Menyimpan..." : "📥 Simpan Semua ke Database"}
+                        {ucAiSaving
+                          ? "Menyimpan..."
+                          : "📥 Simpan Semua ke Database"}
                       </button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[350px] overflow-y-auto p-2 bg-[#FAF6EE] rounded-2xl border border-[#E8DCCB]">
                       {ucAiCandidates.map((item, idx) => (
-                        <div key={idx} className="p-3 bg-white rounded-xl border border-[#F0DDC5] shadow-xs">
+                        <div
+                          key={idx}
+                          className="p-3 bg-white rounded-xl border border-[#F0DDC5] shadow-xs"
+                        >
                           <span className="text-[9px] font-black uppercase text-[#FFA012] bg-[#FFF8EC] px-2 py-0.5 rounded">
                             {item.category}
                           </span>
                           <div className="text-xs font-black text-[#3A332C] mt-1.5 flex items-center justify-between">
                             <span>{item.civilian}</span>
-                            <span className="text-[#8C8275] font-normal">vs</span>
-                            <span className="text-[#E64B2D]">{item.undercover}</span>
+                            <span className="text-[#8C8275] font-normal">
+                              vs
+                            </span>
+                            <span className="text-[#E64B2D]">
+                              {item.undercover}
+                            </span>
                           </div>
                         </div>
                       ))}
@@ -1017,7 +1129,10 @@ export default function AdminPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[500px] overflow-y-auto p-1">
                   {ucWords.map((w, idx) => (
-                    <div key={idx} className="p-3.5 bg-[#FFFBF5] rounded-2xl border border-[#F0DDC5] shadow-xs flex flex-col justify-between space-y-2">
+                    <div
+                      key={idx}
+                      className="p-3.5 bg-[#FFFBF5] rounded-2xl border border-[#F0DDC5] shadow-xs flex flex-col justify-between space-y-2"
+                    >
                       <div>
                         <span className="text-[9px] font-black uppercase text-[#FFA012] bg-[#FFF8EC] px-2 py-0.5 rounded">
                           {w.category}
@@ -1055,10 +1170,17 @@ export default function AdminPage() {
 
             {/* Add Tab */}
             {activeTab === "add" && (
-              <form onSubmit={handleUcAddSingle} className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4 max-w-xl mx-auto">
-                <h3 className="text-base font-black text-[#3A332C]">Tambah Pasangan Kata Manual</h3>
+              <form
+                onSubmit={handleUcAddSingle}
+                className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4 max-w-xl mx-auto"
+              >
+                <h3 className="text-base font-black text-[#3A332C]">
+                  Tambah Pasangan Kata Manual
+                </h3>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Kategori</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Kategori
+                  </label>
                   <input
                     type="text"
                     value={ucNewCategory}
@@ -1069,7 +1191,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Kata Civilian (Mayoritas)</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Kata Civilian (Mayoritas)
+                  </label>
                   <input
                     type="text"
                     value={ucNewCivilian}
@@ -1080,7 +1204,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Kata Undercover (Penyusup)</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Kata Undercover (Penyusup)
+                  </label>
                   <input
                     type="text"
                     value={ucNewUndercover}
@@ -1090,7 +1216,10 @@ export default function AdminPage() {
                     required
                   />
                 </div>
-                <button type="submit" className="w-full py-3 btn-3d-peach text-white font-black text-xs rounded-xl shadow-md cursor-pointer">
+                <button
+                  type="submit"
+                  className="w-full py-3 btn-3d-peach text-white font-black text-xs rounded-xl shadow-md cursor-pointer"
+                >
                   Simpan Pasangan Kata
                 </button>
               </form>
@@ -1099,9 +1228,16 @@ export default function AdminPage() {
             {/* Bulk Tab */}
             {activeTab === "bulk" && (
               <div className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4">
-                <h3 className="text-base font-black text-[#3A332C]">Import JSON Bulk Undercover</h3>
+                <h3 className="text-base font-black text-[#3A332C]">
+                  Import JSON Bulk Undercover
+                </h3>
                 <p className="text-xs text-[#8C8275]">
-                  Tempelkan array JSON dengan format: <code>[{`{"category": "Makanan", "civilian": "Kopi", "undercover": "Teh"}`}]</code>
+                  Tempelkan array JSON dengan format:{" "}
+                  <code>
+                    [
+                    {`{"category": "Makanan", "civilian": "Kopi", "undercover": "Teh"}`}
+                    ]
+                  </code>
                 </p>
                 <textarea
                   rows={8}
@@ -1110,7 +1246,10 @@ export default function AdminPage() {
                   placeholder="Paste JSON array di sini..."
                   className="w-full p-3 font-mono text-xs bg-[#FAF6EE] border border-[#E8DCCB] rounded-2xl"
                 />
-                <button onClick={handleUcBulkImport} className="w-full py-3 btn-3d-blue text-white font-black text-xs rounded-xl shadow-md cursor-pointer">
+                <button
+                  onClick={handleUcBulkImport}
+                  className="w-full py-3 btn-3d-blue text-white font-black text-xs rounded-xl shadow-md cursor-pointer"
+                >
                   Proses Import JSON
                 </button>
               </div>
@@ -1132,13 +1271,16 @@ export default function AdminPage() {
                     <span>AI Generator Lokasi & Peran Spyfall</span>
                   </h3>
                   <p className="text-xs text-[#8C8275] mt-1">
-                    Hasilkan lokasi baru lengkap dengan 5–7 peran karakter realistis per lokasi menggunakan Gemini AI.
+                    Hasilkan lokasi baru lengkap dengan 5–7 peran karakter
+                    realistis per lokasi menggunakan Gemini AI.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Jumlah Lokasi</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Jumlah Lokasi
+                    </label>
                     <select
                       value={spyAiCount}
                       onChange={(e) => setSpyAiCount(Number(e.target.value))}
@@ -1150,7 +1292,9 @@ export default function AdminPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Kategori</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Kategori
+                    </label>
                     <input
                       type="text"
                       value={spyAiCategory}
@@ -1160,7 +1304,9 @@ export default function AdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Tema / Arahan Spesifik</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Tema / Arahan Spesifik
+                    </label>
                     <input
                       type="text"
                       value={spyAiThemeHint}
@@ -1176,7 +1322,9 @@ export default function AdminPage() {
                   disabled={spyAiGenerating}
                   className="w-full py-3.5 btn-3d-peach text-white font-black text-sm rounded-2xl transition cursor-pointer shadow-md disabled:opacity-50"
                 >
-                  {spyAiGenerating ? "⏳ Sedang Merancang Lokasi Spyfall..." : "✨ Generate Lokasi Spyfall Sekarang"}
+                  {spyAiGenerating
+                    ? "⏳ Sedang Merancang Lokasi Spyfall..."
+                    : "✨ Generate Lokasi Spyfall Sekarang"}
                 </button>
 
                 {/* AI Preview Candidates */}
@@ -1191,22 +1339,32 @@ export default function AdminPage() {
                         disabled={spyAiSaving}
                         className="px-6 py-2.5 btn-3d-blue text-white text-xs font-black rounded-xl cursor-pointer shadow-md"
                       >
-                        {spyAiSaving ? "Menyimpan..." : "📥 Simpan Semua ke Spyfall"}
+                        {spyAiSaving
+                          ? "Menyimpan..."
+                          : "📥 Simpan Semua ke Spyfall"}
                       </button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto p-2 bg-[#FAF6EE] rounded-2xl border border-[#E8DCCB]">
                       {spyAiCandidates.map((loc, idx) => (
-                        <div key={idx} className="p-4 bg-white rounded-2xl border border-[#F0DDC5] shadow-xs space-y-2">
+                        <div
+                          key={idx}
+                          className="p-4 bg-white rounded-2xl border border-[#F0DDC5] shadow-xs space-y-2"
+                        >
                           <div className="flex items-center justify-between">
-                            <h4 className="text-sm font-black text-[#3A332C]">{loc.name}</h4>
+                            <h4 className="text-sm font-black text-[#3A332C]">
+                              {loc.name}
+                            </h4>
                             <span className="text-[9px] font-black uppercase text-[#1C8BE0] bg-[#EFF8FF] px-2 py-0.5 rounded">
                               {loc.category}
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {loc.roles.map((r, rIdx) => (
-                              <span key={rIdx} className="text-[10px] font-bold bg-[#FAF6EE] text-[#5A5044] px-2 py-0.5 rounded-md border border-[#E8DCCB]">
+                              <span
+                                key={rIdx}
+                                className="text-[10px] font-bold bg-[#FAF6EE] text-[#5A5044] px-2 py-0.5 rounded-md border border-[#E8DCCB]"
+                              >
                                 {r}
                               </span>
                             ))}
@@ -1249,7 +1407,10 @@ export default function AdminPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[500px] overflow-y-auto p-1">
                   {spyLocations.map((loc) => (
-                    <div key={loc.id} className="p-4 bg-[#FFFBF5] rounded-2xl border border-[#F0DDC5] shadow-xs flex flex-col justify-between space-y-2.5">
+                    <div
+                      key={loc.id}
+                      className="p-4 bg-[#FFFBF5] rounded-2xl border border-[#F0DDC5] shadow-xs flex flex-col justify-between space-y-2.5"
+                    >
                       <div>
                         <div className="flex items-center justify-between">
                           <h4 className="text-sm font-black text-[#3A332C] flex items-center gap-1.5">
@@ -1262,7 +1423,10 @@ export default function AdminPage() {
                         </div>
                         <div className="flex items-center gap-1.5 flex-wrap mt-2">
                           {(loc.roles || []).map((r, rIdx) => (
-                            <span key={rIdx} className="text-[10px] font-semibold bg-white text-[#5A5044] px-2 py-0.5 rounded-md border border-[#E8DCCB]">
+                            <span
+                              key={rIdx}
+                              className="text-[10px] font-semibold bg-white text-[#5A5044] px-2 py-0.5 rounded-md border border-[#E8DCCB]"
+                            >
                               {r}
                             </span>
                           ))}
@@ -1295,10 +1459,17 @@ export default function AdminPage() {
 
             {/* Add Tab */}
             {activeTab === "add" && (
-              <form onSubmit={handleSpyAddSingle} className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4 max-w-xl mx-auto">
-                <h3 className="text-base font-black text-[#3A332C]">Tambah Lokasi Spyfall Manual</h3>
+              <form
+                onSubmit={handleSpyAddSingle}
+                className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4 max-w-xl mx-auto"
+              >
+                <h3 className="text-base font-black text-[#3A332C]">
+                  Tambah Lokasi Spyfall Manual
+                </h3>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Nama Lokasi</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Nama Lokasi
+                  </label>
                   <input
                     type="text"
                     value={spyNewName}
@@ -1309,7 +1480,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Kategori</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Kategori
+                  </label>
                   <input
                     type="text"
                     value={spyNewCategory}
@@ -1320,7 +1493,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Daftar Peran Karakter</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Daftar Peran Karakter
+                  </label>
                   <div className="flex items-center gap-2 mb-2">
                     <input
                       type="text"
@@ -1332,7 +1507,10 @@ export default function AdminPage() {
                         if (e.key === "Enter") {
                           e.preventDefault();
                           if (spyNewRoleInput.trim()) {
-                            setSpyNewRolesList([...spyNewRolesList, spyNewRoleInput.trim()]);
+                            setSpyNewRolesList([
+                              ...spyNewRolesList,
+                              spyNewRoleInput.trim(),
+                            ]);
                             setSpyNewRoleInput("");
                           }
                         }
@@ -1342,7 +1520,10 @@ export default function AdminPage() {
                       type="button"
                       onClick={() => {
                         if (spyNewRoleInput.trim()) {
-                          setSpyNewRolesList([...spyNewRolesList, spyNewRoleInput.trim()]);
+                          setSpyNewRolesList([
+                            ...spyNewRolesList,
+                            spyNewRoleInput.trim(),
+                          ]);
                           setSpyNewRoleInput("");
                         }
                       }}
@@ -1353,11 +1534,18 @@ export default function AdminPage() {
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {spyNewRolesList.map((r, idx) => (
-                      <span key={idx} className="text-xs font-bold bg-[#FAF6EE] text-[#3A332C] px-2.5 py-1 rounded-lg border border-[#E8DCCB] flex items-center gap-1">
+                      <span
+                        key={idx}
+                        className="text-xs font-bold bg-[#FAF6EE] text-[#3A332C] px-2.5 py-1 rounded-lg border border-[#E8DCCB] flex items-center gap-1"
+                      >
                         <span>{r}</span>
                         <button
                           type="button"
-                          onClick={() => setSpyNewRolesList(spyNewRolesList.filter((_, i) => i !== idx))}
+                          onClick={() =>
+                            setSpyNewRolesList(
+                              spyNewRolesList.filter((_, i) => i !== idx),
+                            )
+                          }
                           className="text-[#E64B2D] hover:text-red-700 font-black cursor-pointer"
                         >
                           ✕
@@ -1366,7 +1554,10 @@ export default function AdminPage() {
                     ))}
                   </div>
                 </div>
-                <button type="submit" className="w-full py-3 btn-3d-peach text-white font-black text-xs rounded-xl shadow-md cursor-pointer">
+                <button
+                  type="submit"
+                  className="w-full py-3 btn-3d-peach text-white font-black text-xs rounded-xl shadow-md cursor-pointer"
+                >
                   Simpan Lokasi Spyfall
                 </button>
               </form>
@@ -1375,9 +1566,16 @@ export default function AdminPage() {
             {/* Bulk Tab */}
             {activeTab === "bulk" && (
               <div className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4">
-                <h3 className="text-base font-black text-[#3A332C]">Import JSON Bulk Spyfall</h3>
+                <h3 className="text-base font-black text-[#3A332C]">
+                  Import JSON Bulk Spyfall
+                </h3>
                 <p className="text-xs text-[#8C8275]">
-                  Format JSON: <code>[{`{"name": "Bandara", "category": "Transportasi", "roles": ["Pilot", "Pramugari", "Penumpang"]}`}]</code>
+                  Format JSON:{" "}
+                  <code>
+                    [
+                    {`{"name": "Bandara", "category": "Transportasi", "roles": ["Pilot", "Pramugari", "Penumpang"]}`}
+                    ]
+                  </code>
                 </p>
                 <textarea
                   rows={8}
@@ -1386,7 +1584,10 @@ export default function AdminPage() {
                   placeholder="Paste JSON array lokasi di sini..."
                   className="w-full p-3 font-mono text-xs bg-[#FAF6EE] border border-[#E8DCCB] rounded-2xl"
                 />
-                <button onClick={handleSpyBulkImport} className="w-full py-3 btn-3d-blue text-white font-black text-xs rounded-xl shadow-md cursor-pointer">
+                <button
+                  onClick={handleSpyBulkImport}
+                  className="w-full py-3 btn-3d-blue text-white font-black text-xs rounded-xl shadow-md cursor-pointer"
+                >
                   Proses Import Lokasi
                 </button>
               </div>
@@ -1408,13 +1609,16 @@ export default function AdminPage() {
                     <span>AI Generator Kata Tebak Gambar</span>
                   </h3>
                   <p className="text-xs text-[#8C8275] mt-1">
-                    Hasilkan konsep visual konkret baru yang seru digambar dan ditebak secara real-time.
+                    Hasilkan konsep visual konkret baru yang seru digambar dan
+                    ditebak secara real-time.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Jumlah Kata</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Jumlah Kata
+                    </label>
                     <select
                       value={drawAiCount}
                       onChange={(e) => setDrawAiCount(Number(e.target.value))}
@@ -1426,7 +1630,9 @@ export default function AdminPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Kategori</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Kategori
+                    </label>
                     <input
                       type="text"
                       value={drawAiCategory}
@@ -1436,7 +1642,9 @@ export default function AdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Tingkat Kesulitan</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Tingkat Kesulitan
+                    </label>
                     <select
                       value={drawAiDifficulty}
                       onChange={(e) => setDrawAiDifficulty(e.target.value)}
@@ -1448,7 +1656,9 @@ export default function AdminPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">Arahan Tema</label>
+                    <label className="block text-xs font-black text-[#3A332C] uppercase mb-1.5">
+                      Arahan Tema
+                    </label>
                     <input
                       type="text"
                       value={drawAiThemeHint}
@@ -1464,7 +1674,9 @@ export default function AdminPage() {
                   disabled={drawAiGenerating}
                   className="w-full py-3.5 btn-3d-peach text-white font-black text-sm rounded-2xl transition cursor-pointer shadow-md disabled:opacity-50"
                 >
-                  {drawAiGenerating ? "⏳ Sedang Merancang Kata Gambar..." : "✨ Generate Kata Gambar Sekarang"}
+                  {drawAiGenerating
+                    ? "⏳ Sedang Merancang Kata Gambar..."
+                    : "✨ Generate Kata Gambar Sekarang"}
                 </button>
 
                 {/* AI Preview Candidates */}
@@ -1479,20 +1691,29 @@ export default function AdminPage() {
                         disabled={drawAiSaving}
                         className="px-6 py-2.5 btn-3d-blue text-white text-xs font-black rounded-xl cursor-pointer shadow-md"
                       >
-                        {drawAiSaving ? "Menyimpan..." : "📥 Simpan Semua ke Tebak Gambar"}
+                        {drawAiSaving
+                          ? "Menyimpan..."
+                          : "📥 Simpan Semua ke Tebak Gambar"}
                       </button>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[350px] overflow-y-auto p-2 bg-[#FAF6EE] rounded-2xl border border-[#E8DCCB]">
                       {drawAiCandidates.map((w, idx) => (
-                        <div key={idx} className="p-3 bg-white rounded-xl border border-[#F0DDC5] shadow-xs">
+                        <div
+                          key={idx}
+                          className="p-3 bg-white rounded-xl border border-[#F0DDC5] shadow-xs"
+                        >
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-[9px] font-black uppercase text-[#FFA012] bg-[#FFF8EC] px-2 py-0.5 rounded">
                               {w.category}
                             </span>
-                            <span className="text-[9px] font-bold text-[#8C8275]">{w.difficulty}</span>
+                            <span className="text-[9px] font-bold text-[#8C8275]">
+                              {w.difficulty}
+                            </span>
                           </div>
-                          <div className="text-xs font-black text-[#3A332C] mt-1 truncate">{w.word}</div>
+                          <div className="text-xs font-black text-[#3A332C] mt-1 truncate">
+                            {w.word}
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -1531,15 +1752,22 @@ export default function AdminPage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[500px] overflow-y-auto p-1">
                   {drawWords.map((w, idx) => (
-                    <div key={idx} className="p-3 bg-[#FFFBF5] rounded-2xl border border-[#F0DDC5] shadow-xs flex flex-col justify-between space-y-2">
+                    <div
+                      key={idx}
+                      className="p-3 bg-[#FFFBF5] rounded-2xl border border-[#F0DDC5] shadow-xs flex flex-col justify-between space-y-2"
+                    >
                       <div>
                         <div className="flex items-center justify-between">
                           <span className="text-[9px] font-black uppercase text-[#FFA012] bg-[#FFF8EC] px-1.5 py-0.5 rounded">
                             {w.category}
                           </span>
-                          <span className="text-[9px] font-bold text-[#8C8275]">{w.difficulty || "Mudah"}</span>
+                          <span className="text-[9px] font-bold text-[#8C8275]">
+                            {w.difficulty || "Mudah"}
+                          </span>
                         </div>
-                        <div className="text-xs font-black text-[#3A332C] mt-1.5 truncate">{w.word}</div>
+                        <div className="text-xs font-black text-[#3A332C] mt-1.5 truncate">
+                          {w.word}
+                        </div>
                       </div>
                       <div className="flex items-center justify-end gap-1.5 pt-1.5 border-t border-[#F0DDC5]">
                         <button
@@ -1568,10 +1796,17 @@ export default function AdminPage() {
 
             {/* Add Tab */}
             {activeTab === "add" && (
-              <form onSubmit={handleDrawAddSingle} className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4 max-w-xl mx-auto">
-                <h3 className="text-base font-black text-[#3A332C]">Tambah Kata Tebak Gambar Manual</h3>
+              <form
+                onSubmit={handleDrawAddSingle}
+                className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4 max-w-xl mx-auto"
+              >
+                <h3 className="text-base font-black text-[#3A332C]">
+                  Tambah Kata Tebak Gambar Manual
+                </h3>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Kata Gambar</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Kata Gambar
+                  </label>
                   <input
                     type="text"
                     value={drawNewWord}
@@ -1582,7 +1817,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Kategori</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Kategori
+                  </label>
                   <input
                     type="text"
                     value={drawNewCategory}
@@ -1593,7 +1830,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">Tingkat Kesulitan</label>
+                  <label className="block text-xs font-black text-[#3A332C] uppercase mb-1">
+                    Tingkat Kesulitan
+                  </label>
                   <select
                     value={drawNewDifficulty}
                     onChange={(e) => setDrawNewDifficulty(e.target.value)}
@@ -1604,7 +1843,10 @@ export default function AdminPage() {
                     <option value="Sulit">Sulit</option>
                   </select>
                 </div>
-                <button type="submit" className="w-full py-3 btn-3d-peach text-white font-black text-xs rounded-xl shadow-md cursor-pointer">
+                <button
+                  type="submit"
+                  className="w-full py-3 btn-3d-peach text-white font-black text-xs rounded-xl shadow-md cursor-pointer"
+                >
                   Simpan Kata Gambar
                 </button>
               </form>
@@ -1613,9 +1855,16 @@ export default function AdminPage() {
             {/* Bulk Tab */}
             {activeTab === "bulk" && (
               <div className="clay-card p-6 border-2 border-[#F6E6D0] bg-white rounded-3xl shadow-md space-y-4">
-                <h3 className="text-base font-black text-[#3A332C]">Import JSON Bulk Tebak Gambar</h3>
+                <h3 className="text-base font-black text-[#3A332C]">
+                  Import JSON Bulk Tebak Gambar
+                </h3>
                 <p className="text-xs text-[#8C8275]">
-                  Format JSON: <code>[{`{"word": "Gajah", "category": "Hewan", "difficulty": "Mudah"}`}]</code>
+                  Format JSON:{" "}
+                  <code>
+                    [
+                    {`{"word": "Gajah", "category": "Hewan", "difficulty": "Mudah"}`}
+                    ]
+                  </code>
                 </p>
                 <textarea
                   rows={8}
@@ -1624,7 +1873,10 @@ export default function AdminPage() {
                   placeholder="Paste JSON array kata gambar di sini..."
                   className="w-full p-3 font-mono text-xs bg-[#FAF6EE] border border-[#E8DCCB] rounded-2xl"
                 />
-                <button onClick={handleDrawBulkImport} className="w-full py-3 btn-3d-blue text-white font-black text-xs rounded-xl shadow-md cursor-pointer">
+                <button
+                  onClick={handleDrawBulkImport}
+                  className="w-full py-3 btn-3d-blue text-white font-black text-xs rounded-xl shadow-md cursor-pointer"
+                >
                   Proses Import Kata Gambar
                 </button>
               </div>
@@ -1643,7 +1895,8 @@ export default function AdminPage() {
                 <span>Katalog Peran & Mekanik Game Werewolf</span>
               </h3>
               <p className="text-xs text-[#8C8275] mt-1">
-                Werewolf menggunakan sistem alokasi peran dinamis proporsional berdasarkan jumlah pemain yang terhubung.
+                Werewolf menggunakan sistem alokasi peran dinamis proporsional
+                berdasarkan jumlah pemain yang terhubung.
               </p>
             </div>
 
@@ -1653,12 +1906,17 @@ export default function AdminPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">🐺</span>
                   <div>
-                    <h4 className="text-sm font-black text-[#E64B2D]">Werewolf</h4>
-                    <span className="text-[10px] font-bold text-[#8C8275]">Fraksi Serigala</span>
+                    <h4 className="text-sm font-black text-[#E64B2D]">
+                      Werewolf
+                    </h4>
+                    <span className="text-[10px] font-bold text-[#8C8275]">
+                      Fraksi Serigala
+                    </span>
                   </div>
                 </div>
                 <p className="text-xs text-[#5A5044]">
-                  Memilih 1 warga desa untuk dimangsa setiap fase malam secara konsensus.
+                  Memilih 1 warga desa untuk dimangsa setiap fase malam secara
+                  konsensus.
                 </p>
               </div>
 
@@ -1667,12 +1925,17 @@ export default function AdminPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">🔮</span>
                   <div>
-                    <h4 className="text-sm font-black text-[#7B33ED]">Seer (Penerawang)</h4>
-                    <span className="text-[10px] font-bold text-[#8C8275]">Fraksi Warga</span>
+                    <h4 className="text-sm font-black text-[#7B33ED]">
+                      Seer (Penerawang)
+                    </h4>
+                    <span className="text-[10px] font-bold text-[#8C8275]">
+                      Fraksi Warga
+                    </span>
                   </div>
                 </div>
                 <p className="text-xs text-[#5A5044]">
-                  Menerawang identitas asli 1 pemain setiap malam untuk mencari serigala.
+                  Menerawang identitas asli 1 pemain setiap malam untuk mencari
+                  serigala.
                 </p>
               </div>
 
@@ -1681,8 +1944,12 @@ export default function AdminPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">💉</span>
                   <div>
-                    <h4 className="text-sm font-black text-[#24A654]">Doctor (Dokter)</h4>
-                    <span className="text-[10px] font-bold text-[#8C8275]">Fraksi Warga</span>
+                    <h4 className="text-sm font-black text-[#24A654]">
+                      Doctor (Dokter)
+                    </h4>
+                    <span className="text-[10px] font-bold text-[#8C8275]">
+                      Fraksi Warga
+                    </span>
                   </div>
                 </div>
                 <p className="text-xs text-[#5A5044]">
@@ -1695,18 +1962,25 @@ export default function AdminPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">👨‍🌾</span>
                   <div>
-                    <h4 className="text-sm font-black text-[#FFA012]">Villager (Warga)</h4>
-                    <span className="text-[10px] font-bold text-[#8C8275]">Fraksi Warga</span>
+                    <h4 className="text-sm font-black text-[#FFA012]">
+                      Villager (Warga)
+                    </h4>
+                    <span className="text-[10px] font-bold text-[#8C8275]">
+                      Fraksi Warga
+                    </span>
                   </div>
                 </div>
                 <p className="text-xs text-[#5A5044]">
-                  Berdiskusi dan melakukan voting eliminasi di siang hari untuk menggantung Werewolf.
+                  Berdiskusi dan melakukan voting eliminasi di siang hari untuk
+                  menggantung Werewolf.
                 </p>
               </div>
             </div>
 
             <div className="p-4 bg-[#FAF6EE] rounded-2xl border border-[#E8DCCB] text-xs font-semibold text-[#5A5044] space-y-1.5">
-              <div className="font-black text-[#3A332C]">📊 Tabel Alokasi Otomatis:</div>
+              <div className="font-black text-[#3A332C]">
+                📊 Tabel Alokasi Otomatis:
+              </div>
               <div>• 4–5 Pemain: 1 Werewolf, 1 Seer, 1 Doctor, sisa Warga.</div>
               <div>• 6–8 Pemain: 2 Werewolf, 1 Seer, 1 Doctor, sisa Warga.</div>
               <div>• 9+ Pemain: 3 Werewolf, 1 Seer, 1 Doctor, sisa Warga.</div>
@@ -1720,12 +1994,21 @@ export default function AdminPage() {
           <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="clay-card p-6 bg-white border-2 border-[#F6E6D0] rounded-3xl max-w-md w-full space-y-4 animate-pop-spring shadow-2xl">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black text-[#3A332C]">Edit Pasangan Kata Undercover</h3>
-                <button onClick={() => setUcEditingIndex(null)} className="text-[#8C8275] font-black cursor-pointer">✕</button>
+                <h3 className="text-sm font-black text-[#3A332C]">
+                  Edit Pasangan Kata Undercover
+                </h3>
+                <button
+                  onClick={() => setUcEditingIndex(null)}
+                  className="text-[#8C8275] font-black cursor-pointer"
+                >
+                  ✕
+                </button>
               </div>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Kategori</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Kategori
+                  </label>
                   <input
                     type="text"
                     value={ucEditCategory}
@@ -1734,7 +2017,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Civilian</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Civilian
+                  </label>
                   <input
                     type="text"
                     value={ucEditCivilian}
@@ -1743,7 +2028,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Undercover</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Undercover
+                  </label>
                   <input
                     type="text"
                     value={ucEditUndercover}
@@ -1753,8 +2040,18 @@ export default function AdminPage() {
                 </div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2">
-                <button onClick={() => setUcEditingIndex(null)} className="px-4 py-2 bg-[#FAF6EE] rounded-xl text-xs font-bold text-[#8C8275]">Batal</button>
-                <button onClick={handleUcSaveEdit} className="px-5 py-2 btn-3d-peach text-white rounded-xl text-xs font-black shadow-sm">Simpan</button>
+                <button
+                  onClick={() => setUcEditingIndex(null)}
+                  className="px-4 py-2 bg-[#FAF6EE] rounded-xl text-xs font-bold text-[#8C8275]"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={handleUcSaveEdit}
+                  className="px-5 py-2 btn-3d-peach text-white rounded-xl text-xs font-black shadow-sm"
+                >
+                  Simpan
+                </button>
               </div>
             </div>
           </div>
@@ -1765,12 +2062,21 @@ export default function AdminPage() {
           <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="clay-card p-6 bg-white border-2 border-[#F6E6D0] rounded-3xl max-w-md w-full space-y-4 animate-pop-spring shadow-2xl">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black text-[#3A332C]">Edit Lokasi & Peran Spyfall</h3>
-                <button onClick={() => setSpyEditingId(null)} className="text-[#8C8275] font-black cursor-pointer">✕</button>
+                <h3 className="text-sm font-black text-[#3A332C]">
+                  Edit Lokasi & Peran Spyfall
+                </h3>
+                <button
+                  onClick={() => setSpyEditingId(null)}
+                  className="text-[#8C8275] font-black cursor-pointer"
+                >
+                  ✕
+                </button>
               </div>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Nama Lokasi</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Nama Lokasi
+                  </label>
                   <input
                     type="text"
                     value={spyEditName}
@@ -1779,7 +2085,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Kategori</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Kategori
+                  </label>
                   <input
                     type="text"
                     value={spyEditCategory}
@@ -1788,7 +2096,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Peran Karakter</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Peran Karakter
+                  </label>
                   <div className="flex items-center gap-2 mb-2">
                     <input
                       type="text"
@@ -1801,7 +2111,10 @@ export default function AdminPage() {
                       type="button"
                       onClick={() => {
                         if (spyEditRoleInput.trim()) {
-                          setSpyEditRoles([...spyEditRoles, spyEditRoleInput.trim()]);
+                          setSpyEditRoles([
+                            ...spyEditRoles,
+                            spyEditRoleInput.trim(),
+                          ]);
                           setSpyEditRoleInput("");
                         }
                       }}
@@ -1812,11 +2125,18 @@ export default function AdminPage() {
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap max-h-32 overflow-y-auto">
                     {spyEditRoles.map((r, idx) => (
-                      <span key={idx} className="text-[11px] font-bold bg-[#FAF6EE] text-[#3A332C] px-2 py-0.5 rounded-md border border-[#E8DCCB] flex items-center gap-1">
+                      <span
+                        key={idx}
+                        className="text-[11px] font-bold bg-[#FAF6EE] text-[#3A332C] px-2 py-0.5 rounded-md border border-[#E8DCCB] flex items-center gap-1"
+                      >
                         <span>{r}</span>
                         <button
                           type="button"
-                          onClick={() => setSpyEditRoles(spyEditRoles.filter((_, i) => i !== idx))}
+                          onClick={() =>
+                            setSpyEditRoles(
+                              spyEditRoles.filter((_, i) => i !== idx),
+                            )
+                          }
                           className="text-[#E64B2D] font-black"
                         >
                           ✕
@@ -1827,8 +2147,18 @@ export default function AdminPage() {
                 </div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2">
-                <button onClick={() => setSpyEditingId(null)} className="px-4 py-2 bg-[#FAF6EE] rounded-xl text-xs font-bold text-[#8C8275]">Batal</button>
-                <button onClick={handleSpySaveEdit} className="px-5 py-2 btn-3d-peach text-white rounded-xl text-xs font-black shadow-sm">Simpan</button>
+                <button
+                  onClick={() => setSpyEditingId(null)}
+                  className="px-4 py-2 bg-[#FAF6EE] rounded-xl text-xs font-bold text-[#8C8275]"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={handleSpySaveEdit}
+                  className="px-5 py-2 btn-3d-peach text-white rounded-xl text-xs font-black shadow-sm"
+                >
+                  Simpan
+                </button>
               </div>
             </div>
           </div>
@@ -1839,12 +2169,21 @@ export default function AdminPage() {
           <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="clay-card p-6 bg-white border-2 border-[#F6E6D0] rounded-3xl max-w-md w-full space-y-4 animate-pop-spring shadow-2xl">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black text-[#3A332C]">Edit Kata Tebak Gambar</h3>
-                <button onClick={() => setDrawEditingIndex(null)} className="text-[#8C8275] font-black cursor-pointer">✕</button>
+                <h3 className="text-sm font-black text-[#3A332C]">
+                  Edit Kata Tebak Gambar
+                </h3>
+                <button
+                  onClick={() => setDrawEditingIndex(null)}
+                  className="text-[#8C8275] font-black cursor-pointer"
+                >
+                  ✕
+                </button>
               </div>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Kata Gambar</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Kata Gambar
+                  </label>
                   <input
                     type="text"
                     value={drawEditWord}
@@ -1853,7 +2192,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Kategori</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Kategori
+                  </label>
                   <input
                     type="text"
                     value={drawEditCategory}
@@ -1862,7 +2203,9 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">Tingkat Kesulitan</label>
+                  <label className="block text-[10px] font-black uppercase text-[#8C8275] mb-1">
+                    Tingkat Kesulitan
+                  </label>
                   <select
                     value={drawEditDifficulty}
                     onChange={(e) => setDrawEditDifficulty(e.target.value)}
@@ -1875,8 +2218,18 @@ export default function AdminPage() {
                 </div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2">
-                <button onClick={() => setDrawEditingIndex(null)} className="px-4 py-2 bg-[#FAF6EE] rounded-xl text-xs font-bold text-[#8C8275]">Batal</button>
-                <button onClick={handleDrawSaveEdit} className="px-5 py-2 btn-3d-peach text-white rounded-xl text-xs font-black shadow-sm">Simpan</button>
+                <button
+                  onClick={() => setDrawEditingIndex(null)}
+                  className="px-4 py-2 bg-[#FAF6EE] rounded-xl text-xs font-bold text-[#8C8275]"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={handleDrawSaveEdit}
+                  className="px-5 py-2 btn-3d-peach text-white rounded-xl text-xs font-black shadow-sm"
+                >
+                  Simpan
+                </button>
               </div>
             </div>
           </div>

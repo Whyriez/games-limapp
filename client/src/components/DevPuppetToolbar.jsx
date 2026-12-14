@@ -35,29 +35,48 @@ export default function DevPuppetToolbar({
 
   const players = room.players || [];
   const botPlayers = players.filter((p) => p.isBot);
-  const isInGame = room.status && room.status !== "LOBBY" && room.status !== "GAME_OVER";
+  const isInGame =
+    room.status && room.status !== "LOBBY" && room.status !== "GAME_OVER";
   const activePuppet = activePuppetSocketId
-    ? devPuppetData[activePuppetSocketId] || players.find((p) => p.socketId === activePuppetSocketId)
+    ? devPuppetData[activePuppetSocketId] ||
+      players.find((p) => p.socketId === activePuppetSocketId)
     : null;
 
-  const isCurrentPuppetTurn = activePuppetSocketId && activePuppetSocketId === currentTurnSocketId;
+  const isCurrentPuppetTurn =
+    activePuppetSocketId && activePuppetSocketId === currentTurnSocketId;
 
   // Preset fast clue chips
-  const FAST_CLUES = ["Segar", "Enak", "Manis", "Hangat", "Dingin", "Sehari-hari", "Warna-warni", "Penting"];
+  const FAST_CLUES = [
+    "Segar",
+    "Enak",
+    "Manis",
+    "Hangat",
+    "Dingin",
+    "Sehari-hari",
+    "Warna-warni",
+    "Penting",
+  ];
 
   const handleSendQuickClue = (textToSend) => {
     const text = textToSend || quickClueText;
     if (!text.trim()) return;
-    onQuickAction("clue", { text: text.trim(), asSocketId: activePuppetSocketId });
+    onQuickAction("clue", {
+      text: text.trim(),
+      asSocketId: activePuppetSocketId,
+    });
     setQuickClueText("");
   };
 
   const handleReadyAllBots = () => {
-    onQuickAction("ready_all_bots", { botSocketIds: botPlayers.map((b) => b.socketId) });
+    onQuickAction("ready_all_bots", {
+      botSocketIds: botPlayers.map((b) => b.socketId),
+    });
   };
 
   const handleDiscussionReadyAllBots = () => {
-    onQuickAction("discussion_ready_all_bots", { botSocketIds: botPlayers.map((b) => b.socketId) });
+    onQuickAction("discussion_ready_all_bots", {
+      botSocketIds: botPlayers.map((b) => b.socketId),
+    });
   };
 
   return (
@@ -96,7 +115,11 @@ export default function DevPuppetToolbar({
           title={isExpanded ? "Sembunyikan Dev Tools" : "Buka Dev Tools"}
         >
           <span>{isExpanded ? "Tutup" : "Buka"}</span>
-          {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          {isExpanded ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ChevronDown className="w-4 h-4" />
+          )}
         </button>
       </div>
 
@@ -145,7 +168,10 @@ export default function DevPuppetToolbar({
           {/* Seat Switcher: Select Player / Bot to Control */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between flex-wrap gap-1.5 text-[11px] font-bold text-slate-600">
-              <span>🎭 Klik tombol pemain di bawah untuk beralih kursi & mengontrol giliran mereka:</span>
+              <span>
+                🎭 Klik tombol pemain di bawah untuk beralih kursi & mengontrol
+                giliran mereka:
+              </span>
               {activePuppetSocketId && (
                 <button
                   type="button"
@@ -195,7 +221,9 @@ export default function DevPuppetToolbar({
                         : "bg-white text-slate-700 border-purple-100 hover:border-purple-300"
                     } ${!bot.isAlive ? "opacity-50 line-through" : ""}`}
                   >
-                    <Bot className={`w-3.5 h-3.5 ${isSelected ? "text-white" : "text-purple-600"}`} />
+                    <Bot
+                      className={`w-3.5 h-3.5 ${isSelected ? "text-white" : "text-purple-600"}`}
+                    />
                     <span>{bot.name}</span>
 
                     {/* Reveal Role/Word in Dev Mode */}
@@ -230,15 +258,22 @@ export default function DevPuppetToolbar({
               <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
                 <div className="flex items-center gap-2">
                   <span className="font-extrabold text-purple-900">
-                    Sedang memainkan: <span className="underline">{activePuppet.name}</span>
+                    Sedang memainkan:{" "}
+                    <span className="underline">{activePuppet.name}</span>
                   </span>
                   {activePuppet.role && (
                     <span className="font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-purple-200">
-                      Peran: <strong className="text-purple-700">{activePuppet.role}</strong>
+                      Peran:{" "}
+                      <strong className="text-purple-700">
+                        {activePuppet.role}
+                      </strong>
                       {activePuppet.word && (
                         <span>
                           {" "}
-                          | Kata: <strong className="text-purple-700">"{activePuppet.word}"</strong>
+                          | Kata:{" "}
+                          <strong className="text-purple-700">
+                            "{activePuppet.word}"
+                          </strong>
                         </span>
                       )}
                     </span>
@@ -261,7 +296,11 @@ export default function DevPuppetToolbar({
                   <>
                     <button
                       type="button"
-                      onClick={() => onQuickAction("ready", { asSocketId: activePuppet.socketId })}
+                      onClick={() =>
+                        onQuickAction("ready", {
+                          asSocketId: activePuppet.socketId,
+                        })
+                      }
                       className="px-3 py-1.5 rounded-lg text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition active:scale-95 cursor-pointer flex items-center gap-1"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -284,7 +323,11 @@ export default function DevPuppetToolbar({
                   <>
                     <button
                       type="button"
-                      onClick={() => onQuickAction("discussion_ready", { asSocketId: activePuppet.socketId })}
+                      onClick={() =>
+                        onQuickAction("discussion_ready", {
+                          asSocketId: activePuppet.socketId,
+                        })
+                      }
                       className="px-3 py-1.5 rounded-lg text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition active:scale-95 cursor-pointer flex items-center gap-1"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -307,12 +350,17 @@ export default function DevPuppetToolbar({
                   <div className="w-full space-y-1.5">
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-700">
                       <Radio className="w-3.5 h-3.5 animate-pulse" />
-                      <span>Saat ini giliran {activePuppet.name} memberikan petunjuk!</span>
+                      <span>
+                        Saat ini giliran {activePuppet.name} memberikan
+                        petunjuk!
+                      </span>
                     </div>
 
                     {/* Fast Clue Chips */}
                     <div className="flex items-center gap-1 flex-wrap">
-                      <span className="text-[11px] font-bold text-slate-500">Pilih Cepat:</span>
+                      <span className="text-[11px] font-bold text-slate-500">
+                        Pilih Cepat:
+                      </span>
                       {FAST_CLUES.map((chip) => (
                         <button
                           key={chip}
@@ -330,7 +378,9 @@ export default function DevPuppetToolbar({
                         type="text"
                         value={quickClueText}
                         onChange={(e) => setQuickClueText(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && handleSendQuickClue()}
+                        onKeyDown={(e) =>
+                          e.key === "Enter" && handleSendQuickClue()
+                        }
                         placeholder={`Ketik petunjuk untuk ${activePuppet.name}...`}
                         className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-purple-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400"
                       />
@@ -351,12 +401,17 @@ export default function DevPuppetToolbar({
                   <div className="w-full space-y-1.5">
                     <div className="text-xs font-extrabold text-purple-900 flex items-center gap-1">
                       <Vote className="w-3.5 h-3.5" />
-                      <span>Pilih siapa yang divote oleh {activePuppet.name}:</span>
+                      <span>
+                        Pilih siapa yang divote oleh {activePuppet.name}:
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {players
-                        .filter((p) => p.isAlive && p.socketId !== activePuppet.socketId)
+                        .filter(
+                          (p) =>
+                            p.isAlive && p.socketId !== activePuppet.socketId,
+                        )
                         .map((cand) => (
                           <button
                             key={cand.socketId}
@@ -381,7 +436,10 @@ export default function DevPuppetToolbar({
 
           {/* Quick Info */}
           <div className="text-[10px] text-purple-600/80 font-medium">
-            💡 <strong>Info Dev Mode:</strong> Anda dapat mengklik kursi bot mana saja untuk mengendalikan aksi mereka secara langsung dari 1 browser tab ini, tanpa perlu membuka tab baru atau window penyamaran.
+            💡 <strong>Info Dev Mode:</strong> Anda dapat mengklik kursi bot
+            mana saja untuk mengendalikan aksi mereka secara langsung dari 1
+            browser tab ini, tanpa perlu membuka tab baru atau window
+            penyamaran.
           </div>
         </div>
       )}
