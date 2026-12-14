@@ -23,9 +23,10 @@ export default defineConfig({
         ws: true,
         changeOrigin: true,
       },
-      // Proxy REST API requests to backend
+      // Proxy REST API and /api/socket.io WebSocket requests to backend
       "/api": {
         target: "http://localhost:4000",
+        ws: true,
         changeOrigin: true,
       },
     },

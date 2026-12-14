@@ -84,8 +84,8 @@ server {
 }
 ```
 
-### Opsi 2: Static Nginx + Proxy API & WebSocket (Paling Hemat RAM)
-Nginx melayani file statis `client/dist` langsung, dan hanya meneruskan `/api`, `/socket.io`, serta `/health` ke Node.js:
+### Opsi 2: Static Nginx + Proxy `/api/` (Paling Hemat RAM — Cocok dengan QinPanel)
+Nginx melayani file statis `client/dist` langsung, dan hanya meneruskan `/api/` (REST API **sekaligus** WebSocket Socket.IO pada `/api/socket.io`) serta `/health` ke Node.js. Di QinPanel cukup buat **1 Service Route** pada `/api/`:
 
 ```nginx
 server {
@@ -101,15 +101,6 @@ server {
     }
 
     location /api/ {
-        proxy_pass http://127.0.0.1:4000;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location /socket.io/ {
         proxy_pass http://127.0.0.1:4000;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;

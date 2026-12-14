@@ -52,8 +52,11 @@ app.set("trust proxy", 1);
 app.use(cors({ origin: corsOrigin }));
 app.use(express.json({ limit: "2mb" }));
 
+const SOCKET_PATH = process.env.SOCKET_PATH || "/api/socket.io";
+
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
+  path: SOCKET_PATH,
   cors: { origin: corsOrigin },
   pingInterval: 20000,
   pingTimeout: 10000,
@@ -414,7 +417,8 @@ if (hasClientBuild) {
     if (
       req.method !== "GET" ||
       req.path.startsWith("/api/") ||
-      req.path.startsWith("/socket.io")
+      req.path.startsWith("/socket.io") ||
+      req.path.startsWith(SOCKET_PATH)
     ) {
       return next();
     }
